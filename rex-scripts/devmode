@@ -1,0 +1,14 @@
+#!/bin/sh
+# devmode: turn the current Rex pane into a dev layout rooted at $PWD (or $1).
+#   left: terminal (this pane) | top-right: claude | plane, bottom-right: terminal
+set -eu
+: "${REX_BLOCK:?devmode must run inside a Rex pane}"
+dir=$(cd "${1:-.}" && pwd)
+plane=$(cd "$(dirname "$0")/../plane" && pwd)/plane.py
+
+split() { rex split --focus=false -c "$dir" --json "$@" | jq -r ".block_ids[0]"; }
+
+rex block rename "$REX_BLOCK" terminal
+right=$(split -b "$REX_BLOCK" --split=right --label terminal-2)
+claude=$(split -b "$right" --split=above --label claude -- claude)
+split -b "$claude" --split=right --label plane --interactive -- python3 "$plane" >/dev/null
