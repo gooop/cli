@@ -125,7 +125,7 @@ try:
         while not resized and time.monotonic() - start < 0.6:
             time.sleep(0.01)
         redraw()
-        if (step := wait_for_key(5)) and projects:
+        if (step := wait_for_key(15)) and projects:
             sel = (sel + step) % len(projects)
             redraw()  # show the switch instantly (cached list if any), then refetch
 except KeyboardInterrupt:
